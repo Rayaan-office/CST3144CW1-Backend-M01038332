@@ -64,6 +64,15 @@ async function startServer() {
             res.send('After School Classes API, e.g. /lessons');
         });
 
+        app.get("/lessons", async (req, res, next) => {
+            try {
+                const results = await db.collection("lesson").find({}).toArray();
+                res.send(results);
+            } catch (err) {
+                next(err);
+            }
+        });
+
         const port = process.env.PORT || 3000;
 
         app.listen(port, () => {
