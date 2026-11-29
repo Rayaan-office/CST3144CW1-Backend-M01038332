@@ -18,6 +18,11 @@ app.use((req, res, next) => {
     next();
 });
 
+app.use(function logger(request, response, next) {
+    console.log(`${request.method} ${request.url} - ${new Date()}`);
+    next();
+});
+
 const uri = process.env.MONGODB_URI;
 
 if (!uri) {
