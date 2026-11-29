@@ -1,0 +1,39 @@
+const express = require('express');
+const { MongoClient } = require('mongodb');
+
+const app = express();
+
+const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+    throw new Error('MONGODB_URI environment variable is required');
+}
+
+const client = new MongoClient(uri);
+
+let db;
+
+async function startServer() {
+    try {
+        await client.connect();
+
+        console.log("Connected Successfully to Mongodb");
+
+        db = client.db("after_school_classes");
+
+        app.get("/", (req, res) => {
+            res.send('After School Classes API, e.g. /lessons');
+        });
+
+        const port = process.env.PORT || 3000;
+
+        app.listen(port, () => {
+            console.log(`Express.js server running at localhost:${port}`)
+        });
+
+    } catch (err) {
+        console.error("Mongodb connection failed", err);
+    }
+}
+
+startServer();
