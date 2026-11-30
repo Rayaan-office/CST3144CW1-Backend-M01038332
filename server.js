@@ -73,6 +73,18 @@ async function startServer() {
             }
         });
 
+        app.post("/orders", async (req, res, next) => {
+            try {
+                const result = await db.collection("order").insertOne(req.body);
+                res.status(201).send({
+                    msg: "success",
+                    insertedId: result.insertedId
+                });
+            } catch (err) {
+                next(err);
+            }
+        });
+
         const port = process.env.PORT || 3000;
 
         app.listen(port, () => {
