@@ -85,6 +85,23 @@ async function startServer() {
             }
         });
 
+        app.put("/lessons/:id", async (req, res, next) => {
+            try {
+                const lessonId = parseInt(req.params.id);
+                if (isNaN(lessonId)) {
+                    return res.status(400).send({"msg": "Invalid lesson ID"})
+                }
+                const result = await db.collection("lesson").updateOne(
+                    { id: lessonId },
+                    { $set: req.body }
+                );
+
+                res.send(result.matchedCount === 1 ? {msg: "success"} : {msg: "error"});
+            } catch (err) {
+                next(err);
+            }
+        });
+
         const port = process.env.PORT || 3000;
 
         app.listen(port, () => {
