@@ -124,6 +124,30 @@ async function startServer() {
             }
         });
 
+        app.get("/enrolment/:lessonid", async (req, res, next) => {
+            try {
+                const lessonId = parseInt(req.params.lessonid);
+                if (isNaN(lessonId)) {
+                    return res.status(400).send({"msg": "Invalid lesson ID"})
+                }
+                // Only the orders that contain this lesson
+                const orders = await db.collection("order").find({ lessonIDs: lessonId }).toArray();
+                // Count every time the lesson appears, because one ID is one space bought
+                let enrolment = 0;
+                for (let i = 0; i < orders.length; i++) {
+                    const lessonIDs = orders[i].lessonIDs;
+                    for (let j = 0; j < lessonIDs.length; j++) {
+                        if (lessonIDs[j] === lessonId) {
+                            enrolment++;
+                        }
+                    }
+                }
+                res.send({ lessonId: lessonId, enrolment: enrolment });
+            } catch (err) {
+                next(err);
+            }
+        });
+
         const port = process.env.PORT || 3000;
 
         app.listen(port, () => {
