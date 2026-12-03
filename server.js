@@ -73,6 +73,28 @@ async function startServer() {
             }
         });
 
+        app.get("/search", async (req, res, next) => {
+            try {
+                // Lowercase the search text so "ART" and "art" both match "Art"
+                const searchText = (req.query.q || "").toLowerCase();
+                const lessons = await db.collection("lesson").find({}).toArray();
+                const results = [];
+                for (let i = 0; i < lessons.length; i++) {
+                    const lesson = lessons[i];
+                    // String() turns numbers into text, so "2" matches a price of 200
+                    if (lesson.topic.toLowerCase().includes(searchText) ||
+                        lesson.location.toLowerCase().includes(searchText) ||
+                        String(lesson.price).includes(searchText) ||
+                        String(lesson.space).includes(searchText)) {
+                        results.push(lesson);
+                    }
+                }
+                res.send(results);
+            } catch (err) {
+                next(err);
+            }
+        });
+
         app.post("/orders", async (req, res, next) => {
             try {
                 const result = await db.collection("order").insertOne(req.body);
