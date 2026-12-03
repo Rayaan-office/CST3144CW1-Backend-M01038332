@@ -148,6 +148,15 @@ async function startServer() {
             }
         });
 
+        app.get("/teachers", async (req, res, next) => {
+            try {
+                const results = await db.collection("teacher").find({}).toArray();
+                res.send(results);
+            } catch (err) {
+                next(err);
+            }
+        });
+
         const port = process.env.PORT || 3000;
 
         app.listen(port, () => {
