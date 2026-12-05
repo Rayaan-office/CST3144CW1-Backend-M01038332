@@ -181,6 +181,10 @@ async function startServer() {
             }
         });
 
+        app.use(function (request, response) {
+            response.status(404).send("Page not found!");
+        });
+
         app.use((err, req, res, next) => {
             console.error(err);
             res.status(500).send({error: "Server Error"});
