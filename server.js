@@ -181,6 +181,11 @@ async function startServer() {
             }
         });
 
+        app.use((err, req, res, next) => {
+            console.error(err);
+            res.status(500).send({error: "Server Error"});
+        });
+
         const port = process.env.PORT || 3000;
 
         app.listen(port, () => {
