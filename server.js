@@ -68,30 +68,7 @@ async function startServer() {
         app.use("/lessons", require("./routes/lessons")(db));
         app.use("/search", require("./routes/search")(db));
         app.use("/orders", require("./routes/orders")(db));
-
-        app.get("/enrolment/:lessonid", async (req, res, next) => {
-            try {
-                const lessonId = parseInt(req.params.lessonid);
-                if (isNaN(lessonId)) {
-                    return res.status(400).send({"msg": "Invalid lesson ID"})
-                }
-                // Find the orders that contain this lesson
-                const orders = await db.collection("order").find({ lessonIDs: lessonId }).toArray();
-                // Count how many times the lesson appears in each order
-                let enrolment = 0;
-                for (let i = 0; i < orders.length; i++) {
-                    const lessonIDs = orders[i].lessonIDs;
-                    for (let j = 0; j < lessonIDs.length; j++) {
-                        if (lessonIDs[j] === lessonId) {
-                            enrolment++;
-                        }
-                    }
-                }
-                res.send({ lessonId: lessonId, enrolment: enrolment });
-            } catch (err) {
-                next(err);
-            }
-        });
+        app.use("/enrolment", require("./routes/enrolment")(db));
 
         app.get("/teachers", async (req, res, next) => {
             try {
