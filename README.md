@@ -25,6 +25,8 @@ I store everything in a MongoDB Atlas database called `after_school_classes`, wh
 
 These are the routes I made:
 
+Each group of routes is in its own file in the `routes/` folder (using `express.Router()`), and `server.js` connects them.
+
 | Method | Route | What it does |
 |---|---|---|
 | GET | `/lessons` | Returns all lessons |
