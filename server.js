@@ -81,7 +81,7 @@ async function startServer() {
                 const results = [];
                 for (let i = 0; i < lessons.length; i++) {
                     const lesson = lessons[i];
-                    // String() turns numbers into text, so "2" matches a price of 200
+                    // Check the topic, location, price and spaces for the search text
                     if (lesson.topic.toLowerCase().includes(searchText) ||
                         lesson.location.toLowerCase().includes(searchText) ||
                         String(lesson.price).includes(searchText) ||
@@ -130,9 +130,9 @@ async function startServer() {
                 if (isNaN(lessonId)) {
                     return res.status(400).send({"msg": "Invalid lesson ID"})
                 }
-                // Only the orders that contain this lesson
+                // Find the orders that contain this lesson
                 const orders = await db.collection("order").find({ lessonIDs: lessonId }).toArray();
-                // Count every time the lesson appears, because one ID is one space bought
+                // Count how many times the lesson appears in each order
                 let enrolment = 0;
                 for (let i = 0; i < orders.length; i++) {
                     const lessonIDs = orders[i].lessonIDs;
