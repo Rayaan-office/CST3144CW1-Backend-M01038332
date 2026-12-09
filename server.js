@@ -67,18 +67,7 @@ async function startServer() {
         // Each group of routes is kept in its own file in the routes folder
         app.use("/lessons", require("./routes/lessons")(db));
         app.use("/search", require("./routes/search")(db));
-
-        app.post("/orders", async (req, res, next) => {
-            try {
-                const result = await db.collection("order").insertOne(req.body);
-                res.status(201).send({
-                    msg: "success",
-                    insertedId: result.insertedId
-                });
-            } catch (err) {
-                next(err);
-            }
-        });
+        app.use("/orders", require("./routes/orders")(db));
 
         app.get("/enrolment/:lessonid", async (req, res, next) => {
             try {
