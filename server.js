@@ -64,14 +64,8 @@ async function startServer() {
             res.send('After School Classes API, e.g. /lessons');
         });
 
-        app.get("/lessons", async (req, res, next) => {
-            try {
-                const results = await db.collection("lesson").find({}).toArray();
-                res.send(results);
-            } catch (err) {
-                next(err);
-            }
-        });
+        // Each group of routes is kept in its own file in the routes folder
+        app.use("/lessons", require("./routes/lessons")(db));
 
         app.get("/search", async (req, res, next) => {
             try {
@@ -102,23 +96,6 @@ async function startServer() {
                     msg: "success",
                     insertedId: result.insertedId
                 });
-            } catch (err) {
-                next(err);
-            }
-        });
-
-        app.put("/lessons/:id", async (req, res, next) => {
-            try {
-                const lessonId = parseInt(req.params.id);
-                if (isNaN(lessonId)) {
-                    return res.status(400).send({"msg": "Invalid lesson ID"})
-                }
-                const result = await db.collection("lesson").updateOne(
-                    { id: lessonId },
-                    { $set: req.body }
-                );
-
-                res.send(result.matchedCount === 1 ? {msg: "success"} : {msg: "error"});
             } catch (err) {
                 next(err);
             }
